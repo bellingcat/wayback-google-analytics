@@ -147,4 +147,28 @@ class CodesTestCase(TestCase):
         self.assertIsInstance(get_GTM_code(self.test_html_no_UA_code), list)
         self.assertEqual(len(get_GTM_code(self.test_html_no_UA_code)), 0)
 
+    def test_alphanumeric_ga4_and_src_attributes(self):
+        """Test real alphanumeric GA4 IDs, script/iframe src attributes, and false-positive rejection"""
+        html = """
+        <html>
+            <head>
+                <script async src="https://www.googletagmanager.com/gtag/js?id=G-FYS9M99JS7"></script>
+                <script>
+                    const asset = "PNG-2024-01-15";
+                    const icon = "SVG-1234567";
+                    const cls = "g-recaptcha";
+                    gtag("config", "G-PSW1MY7HB4");
+                </script>
+            </head>
+            <body>
+                <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5LK5XV6"></iframe></noscript>
+            </body>
+        </html>
+        """
+        ga_codes = get_GA_code(html)
+        gtm_codes = get_GTM_code(html)
+        self.assertEqual(ga_codes, ["G-FYS9M99JS7", "G-PSW1MY7HB4"])
+        self.assertEqual(gtm_codes, ["GTM-5LK5XV6"])
+
+
 

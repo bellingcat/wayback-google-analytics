@@ -81,19 +81,18 @@ async def main(args):
             exit()
 
     try:
-        async with semaphore:
-            async with aiohttp.ClientSession() as session:
-                results = await get_analytics_codes(
-                    session=session,
-                    urls=args.urls,
-                    start_date=args.start_date,
-                    end_date=args.end_date,
-                    frequency=args.frequency,
-                    limit=args.limit,
-                    semaphore=semaphore,
-                    skip_current=args.skip_current,
-                )
-                print(results)
+        async with aiohttp.ClientSession() as session:
+            results = await get_analytics_codes(
+                session=session,
+                urls=args.urls,
+                start_date=args.start_date,
+                end_date=args.end_date,
+                frequency=args.frequency,
+                limit=args.limit,
+                semaphore=semaphore,
+                skip_current=args.skip_current,
+            )
+            print(results)
 
         # handle printing the output
         if args.output:

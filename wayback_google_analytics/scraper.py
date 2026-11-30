@@ -79,44 +79,44 @@ async def process_url(
         },
 
     """
-    async with semaphore:
-        # Initialize dict for entry
-        curr_entry = {url: {}}
+    semaphore = semaphore or asyncio.Semaphore(10)
 
-        # Get html + current codes
-        if not skip_current:
-            html = await get_html(session, url, semaphore)
-            print("Retrieving current codes for: ", url)
-            if html:
-                curr_entry[url]["current_UA_code"] = get_UA_code(html)
-                curr_entry[url]["current_GA_code"] = get_GA_code(html)
-                curr_entry[url]["current_GTM_code"] = get_GTM_code(html)
-                curr_entry[url]["current_GTM_code"] = get_GTM_code(html)
-                print("Finished gathering current codes for: ", url)
+    # Initialize dict for entry
+    curr_entry = {url: {}}
 
-        # Get snapshots for Wayback Machine
-        print("Retrieving archived codes for: ", url)
-        archived_snapshots = await get_snapshot_timestamps(
-            session=session,
-            url=url,
-            start_date=start_date,
-            end_date=end_date,
-            frequency=frequency,
-            limit=limit,
-            semaphore=semaphore,
-        )
+    # Get html + current codes
+    if not skip_current:
+        html = await get_html(session, url, semaphore)
+        print("Retrieving current codes for: ", url)
+        if html:
+            curr_entry[url]["current_UA_code"] = get_UA_code(html)
+            curr_entry[url]["current_GA_code"] = get_GA_code(html)
+            curr_entry[url]["current_GTM_code"] = get_GTM_code(html)
+            print("Finished gathering current codes for: ", url)
 
-        # Get historic codes from archived snapshots, appending them to curr_entry
-        archived_codes = await get_codes_from_snapshots(
-            session=session, url=url, timestamps=archived_snapshots, semaphore=semaphore
-        )
-        curr_entry[url]["archived_UA_codes"] = archived_codes["UA_codes"]
-        curr_entry[url]["archived_GA_codes"] = archived_codes["GA_codes"]
-        curr_entry[url]["archived_GTM_codes"] = archived_codes["GTM_codes"]
+    # Get snapshots for Wayback Machine
+    print("Retrieving archived codes for: ", url)
+    archived_snapshots = await get_snapshot_timestamps(
+        session=session,
+        url=url,
+        start_date=start_date,
+        end_date=end_date,
+        frequency=frequency,
+        limit=limit,
+        semaphore=semaphore,
+    )
 
-        print("Finished retrieving archived codes for: ", url)
+    # Get historic codes from archived snapshots, appending them to curr_entry
+    archived_codes = await get_codes_from_snapshots(
+        session=session, url=url, timestamps=archived_snapshots, semaphore=semaphore
+    )
+    curr_entry[url]["archived_UA_codes"] = archived_codes["UA_codes"]
+    curr_entry[url]["archived_GA_codes"] = archived_codes["GA_codes"]
+    curr_entry[url]["archived_GTM_codes"] = archived_codes["GTM_codes"]
 
-        return curr_entry
+    print("Finished retrieving archived codes for: ", url)
+
+    return curr_entry
 
 
 async def get_analytics_codes(

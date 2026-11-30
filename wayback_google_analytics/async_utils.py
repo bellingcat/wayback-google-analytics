@@ -11,7 +11,7 @@ async def get_snapshot_timestamps(
     end_date,
     frequency,
     limit,
-    semaphore=asyncio.Semaphore(10),
+    semaphore=None,
 ):
     """Takes a url and returns an array of snapshot timestamps for a given time range.
 
@@ -49,6 +49,7 @@ async def get_snapshot_timestamps(
 
     # Regex pattern to find 14-digit timestamps
     pattern = re.compile(r"\d{14}")
+    semaphore = semaphore or asyncio.Semaphore(10)
 
     # Use session to get timestamps
     async with semaphore:
@@ -61,7 +62,7 @@ async def get_snapshot_timestamps(
     return sorted(timestamps)
 
 
-async def get_codes_from_snapshots(session, url, timestamps, semaphore=asyncio.Semaphore(10)):
+async def get_codes_from_snapshots(session, url, timestamps, semaphore=None):
     """Returns an array of UA/GA codes for a given url using the Archive.org Wayback Machine.
 
     Args:
@@ -102,6 +103,7 @@ async def get_codes_from_snapshots(session, url, timestamps, semaphore=asyncio.S
         "GTM_codes": {},
     }
 
+    semaphore = semaphore or asyncio.Semaphore(10)
     # Get codes from each timestamp with asyncio.gather().
     tasks = [
         get_codes_from_single_timestamp(session, base_url, timestamp, results, semaphore)
@@ -121,7 +123,7 @@ async def get_codes_from_snapshots(session, url, timestamps, semaphore=asyncio.S
     return results
 
 
-async def get_codes_from_single_timestamp(session, base_url, timestamp, results, semaphore=asyncio.Semaphore(10)):
+async def get_codes_from_single_timestamp(session, base_url, timestamp, results, semaphore=None):
     """Returns UA/GA codes from a single archive.org snapshot and adds it to the results dictionary.
 
     Args:
@@ -135,6 +137,7 @@ async def get_codes_from_single_timestamp(session, base_url, timestamp, results,
         None
     """
 
+    semaphore = semaphore or asyncio.Semaphore(10)
     # Use semaphore to limit number of concurrent requests
     async with semaphore:
         async with session.get(
